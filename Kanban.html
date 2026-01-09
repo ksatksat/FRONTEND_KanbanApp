@@ -1,0 +1,445 @@
+<!--<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drag-and-Drop Kanban Board</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: sans-serif;
+        }
+
+        body {
+            padding: 20px;
+            /*background: #f4f7f9;*/
+            background-image: url("/img/andesite-porphyry-1200-mm-architextures.jpg");
+            background-repeat: repeat;
+        }
+
+        #board {
+            display: flex;
+            gap: 20px;
+        }
+
+        .column {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .column h2 {
+            padding: 16px;
+            background: #eceff1;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+        }
+
+        .cards {
+            flex: 1;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card {
+            background: #fff;
+            padding: 10px;
+            border-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            cursor: grab;
+        }
+
+        .card.dragging {
+            opacity: 0.5;
+        }
+
+        .add-card {
+            background: #0288d1;
+            color: white;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+        }
+
+        .add-card:hover {
+            background: #0277bd;
+        }
+
+    </style>
+</head>
+
+<body>
+    <div id="board">
+        <div class="column" data-status="todo">
+            <h2>To Do</h2>
+            <div class="cards" id="todo"></div>
+            <button class="add-card" data-status="todo">Add Card</button>
+        </div>
+        <div class="column" data-status="doing">
+            <h2>Doing</h2>
+            <div class="cards" id="doing"></div>
+            <button class="add-card" data-status="doing">Add Card</button>
+        </div>
+        <div class="column" data-status="done">
+            <h2>Done</h2>
+            <div class="cards" id="done"></div>
+            <button class="add-card" data-status="done">Add Card</button>
+        </div>
+    </div>
+
+    <script>
+        const boardKey = 'kanbanBoardState';
+        let board = { todo: [], doing: [], done: [] };
+
+        function saveBoard() {
+            localStorage.setItem(boardKey, JSON.stringify(board));
+        }
+
+        function loadBoard() {
+            const data = localStorage.getItem(boardKey);
+            if (data) board = JSON.parse(data);
+        }
+
+        function renderColumn(status) {
+            const columnEl = document.getElementById(status);
+            columnEl.innerHTML = '';
+            board[status].forEach((text, idx) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.setAttribute('draggable', true);
+                card.dataset.status = status;
+                card.dataset.index = idx;
+                card.textContent = text;
+                addDragHandlers(card);
+                columnEl.appendChild(card);
+            });
+        }
+
+        function renderBoard() {
+            ['todo', 'doing', 'done'].forEach(renderColumn);
+        }
+
+        function addDragHandlers(card) {
+            card.addEventListener('dragstart', e => {
+                card.classList.add('dragging');
+                e.dataTransfer.setData('text/plain', JSON.stringify({ status: card.dataset.status, index: card.dataset.index }));
+            });
+            card.addEventListener('dragend', () => {
+                card.classList.remove('dragging');
+            });
+        }
+
+        document.querySelectorAll('.cards').forEach(col => {
+            col.addEventListener('dragover', e => {
+                e.preventDefault();
+                const afterElement = getDragAfterElement(col, e.clientY);
+                const dragging = document.querySelector('.dragging');
+                if (afterElement == null) {
+                    col.appendChild(dragging);
+                } else {
+                    col.insertBefore(dragging, afterElement);
+                }
+            });
+            col.addEventListener('drop', e => {
+                const { status: fromStatus, index } = JSON.parse(e.dataTransfer.getData('text/plain'));
+                const toStatus = col.id;
+                const text = board[fromStatus].splice(index, 1)[0];
+                board[toStatus].push(text);
+                saveBoard();
+                renderBoard();
+            });
+        });
+
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.card:not(.dragging)')];
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        document.querySelectorAll('.add-card').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const status = btn.dataset.status;
+                const text = prompt('Enter card text:');
+                if (text) {
+                    board[status].push(text);
+                    saveBoard();
+                    renderBoard();
+                }
+            });
+        });
+
+        // Initialize
+        loadBoard();
+        renderBoard();
+    </script>
+</body>
+
+</html>-->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drag-and-Drop Kanban Board</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: sans-serif;
+        }
+
+        body {
+            padding: 20px;
+            /*background: #f4f7f9;*/
+            /*https://architextures.org/textures*/
+            background-image: url("img/image-dmkzlx9x.png");
+            background-repeat: repeat;
+            background-attachment: fixed;
+        }
+
+        #board {
+            display: flex;
+            gap: 20px;
+        }
+
+        .column {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 5px 5px rgba(0, 0, 0, 0.3);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .column h2 {
+            padding: 16px;
+            background: #eceff1;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+        }
+
+        .cards {
+            flex: 1;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card {
+            position: relative;
+            background: #fff;
+            padding: 10px 32px 10px 10px;
+            border-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            cursor: grab;
+        }
+
+        .card.dragging {
+            opacity: 0.5;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: transparent;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            color: #888;
+        }
+
+        .delete-btn:hover {
+            color: #e74c3c;
+        }
+
+        .add-card {
+            background: #0288d1;
+            color: white;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+        }
+
+        .add-card:hover {
+            background: #0277bd;
+        }
+
+        .app-name{
+            background-color: #eceff1;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 5px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .app-name h1{
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            color: #0277bd;
+            text-shadow: 3px 3px rgba(0, 0, 0, 0.3);
+            font-size: 50px;
+        }
+
+    </style>
+</head>
+
+<body>
+    <div class="app-name">
+        <h1>KANBAN TO-DO APP</h1>
+    </div>
+    <div id="board">
+        
+        <div class="column" data-status="todo">
+            <h2>To Do</h2>
+            <div class="cards" id="todo"></div>
+            <button class="add-card" data-status="todo">Add Card</button>
+        </div>
+        <div class="column" data-status="doing">
+            <h2>Doing</h2>
+            <div class="cards" id="doing"></div>
+            <button class="add-card" data-status="doing">Add Card</button>
+        </div>
+        <div class="column" data-status="done">
+            <h2>Done</h2>
+            <div class="cards" id="done"></div>
+            <button class="add-card" data-status="done">Add Card</button>
+        </div>
+    </div>
+
+    <script>
+        const boardKey = 'kanbanBoardState';
+        let board = { todo: [], doing: [], done: [] };
+
+        function saveBoard() {
+            localStorage.setItem(boardKey, JSON.stringify(board));
+        }
+
+        function loadBoard() {
+            const data = localStorage.getItem(boardKey);
+            if (data) board = JSON.parse(data);
+        }
+
+        function renderColumn(status) {
+            const columnEl = document.getElementById(status);
+            columnEl.innerHTML = '';
+            board[status].forEach((text, idx) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.setAttribute('draggable', true);
+                card.dataset.status = status;
+                card.dataset.index = idx;
+                card.textContent = text;
+
+                // Delete button
+                const del = document.createElement('button');
+                del.className = 'delete-btn';
+                del.innerHTML = '&times;';
+                del.addEventListener('click', e => {
+                    e.stopPropagation();
+                    board[status].splice(idx, 1);
+                    saveBoard();
+                    renderBoard();
+                });
+                card.appendChild(del);
+
+                addDragHandlers(card);
+                columnEl.appendChild(card);
+            });
+        }
+
+        function renderBoard() {
+            ['todo', 'doing', 'done'].forEach(renderColumn);
+        }
+
+        function addDragHandlers(card) {
+            card.addEventListener('dragstart', e => {
+                card.classList.add('dragging');
+                e.dataTransfer.setData('text/plain', JSON.stringify({ status: card.dataset.status, index: card.dataset.index }));
+            });
+            card.addEventListener('dragend', () => {
+                card.classList.remove('dragging');
+            });
+        }
+
+        document.querySelectorAll('.cards').forEach(col => {
+            col.addEventListener('dragover', e => {
+                e.preventDefault();
+                const afterElement = getDragAfterElement(col, e.clientY);
+                const dragging = document.querySelector('.dragging');
+                if (afterElement == null) {
+                    col.appendChild(dragging);
+                } else {
+                    col.insertBefore(dragging, afterElement);
+                }
+            });
+            col.addEventListener('drop', e => {
+                const { status: fromStatus, index } = JSON.parse(e.dataTransfer.getData('text/plain'));
+                const toStatus = col.id;
+                const text = board[fromStatus].splice(index, 1)[0];
+                board[toStatus].push(text);
+                saveBoard();
+                renderBoard();
+            });
+        });
+
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.card:not(.dragging)')];
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        document.querySelectorAll('.add-card').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const status = btn.dataset.status;
+                const text = prompt('Enter card text:');
+                if (text) {
+                    board[status].push(text);
+                    saveBoard();
+                    renderBoard();
+                }
+            });
+        });
+
+        // Initialize
+        loadBoard();
+        renderBoard();
+    </script>
+</body>
+
+</html>
